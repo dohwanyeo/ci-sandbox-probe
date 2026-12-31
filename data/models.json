@@ -1,6 +1,12 @@
 {
   "models": [
-    "RT-AX86U",
-    "RT-AX86U_PRO"
+    {
+      "model": "RT-AX86U",
+      "vendor": "ASUS",
+      "arch": "aarch64",
+      "kernel": "4.1",
+      "platform": "hnd_v8",
+      "package": "merlinray_hnd_v8.tar.gz"
+    }
   ]
 }
