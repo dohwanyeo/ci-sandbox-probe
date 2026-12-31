@@ -15,6 +15,14 @@
       "kernel": "4.19",
       "platform": "hnd_v8",
       "package": "merlinray_hnd_v8.tar.gz"
+    },
+    {
+      "model": "RT-BE92U",
+      "vendor": "ASUS",
+      "arch": "aarch64",
+      "kernel": "4.19",
+      "platform": "hnd_v8",
+      "package": "merlinray_hnd_v8.tar.gz"
     }
   ]
 }
