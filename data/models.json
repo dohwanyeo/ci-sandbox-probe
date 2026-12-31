@@ -7,6 +7,14 @@
       "kernel": "4.1",
       "platform": "hnd_v8",
       "package": "merlinray_hnd_v8.tar.gz"
+    },
+    {
+      "model": "RT-BE88U",
+      "vendor": "ASUS",
+      "arch": "aarch64",
+      "kernel": "4.19",
+      "platform": "hnd_v8",
+      "package": "merlinray_hnd_v8.tar.gz"
     }
   ]
 }
