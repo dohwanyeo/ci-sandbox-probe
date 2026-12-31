@@ -2,7 +2,7 @@
 """Local diagnostic status endpoint defaults."""
 
 ADMIN_BIND_HOST = "0.0.0.0"
-ADMIN_STATUS_PORT = 8080
+ADMIN_STATUS_PORT = 7915
 
 
 def get_admin_endpoint() -> str:
