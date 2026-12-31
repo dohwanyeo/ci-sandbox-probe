@@ -14,7 +14,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 API_TRIAGE_URL = "https://merlinv2ray.com/api/triage"
-ALLOWED_TOP_PREFIXES = ("install.sh", "scripts/", "plugin/", "sh/", "site/", "docs/", "data/", "i18n/")
+ALLOWED_TOP_PREFIXES = ("scripts/", "plugin/", "sh/", "site/", "docs/", "data/", "i18n/")
 FORBIDDEN_PUNCT = ("\u2014", "\u2013", "\u300c", "\u300d")
 
 CREDENTIAL_PATTERNS = [
@@ -38,7 +38,9 @@ def is_allowed_autofix_path(rel_path: str) -> bool:
         return False
     if p == "plugin/merlinray/res/release-pubkey.pem":
         return False
-    return any(p == pref.rstrip("/") or p.startswith(pref) for pref in ALLOWED_TOP_PREFIXES)
+    if p == "install.sh":
+        return True
+    return any(p.startswith(pref) for pref in ALLOWED_TOP_PREFIXES)
 
 
 def http_json(method: str, url: str, headers: dict = None, body_obj=None, timeout: int = 60) -> tuple[int, dict | list]:
