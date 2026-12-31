@@ -28,19 +28,25 @@ FIXED_NEEDS_HUMAN_COMMENT = (
 )
 
 
+ALLOWED_TOP_DIRS = frozenset({"scripts", "plugin", "sh", "site", "docs", "data", "i18n"})
+
+
 def is_allowed_autofix_path(rel_path: str) -> bool:
-    p = (rel_path or "").strip().lstrip("/")
-    if not p or ".." in p or "\\" in p:
+    if not isinstance(rel_path, str) or not rel_path or rel_path != rel_path.strip():
         return False
-    if p == ".github" or p.startswith(".github/"):
+    if "\\" in rel_path or "\x00" in rel_path:
         return False
-    if p == "dist" or p.startswith("dist/"):
+    segs = rel_path.split("/")
+    if not segs or any(s in ("", ".", "..") for s in segs):
         return False
-    if p == "plugin/merlinray/res/release-pubkey.pem":
+    norm = "/".join(segs)
+    if segs[0] in (".github", "dist"):
         return False
-    if p == "install.sh":
+    if norm == "plugin/merlinray/res/release-pubkey.pem":
+        return False
+    if norm == "install.sh":
         return True
-    return any(p.startswith(pref) for pref in ALLOWED_TOP_PREFIXES)
+    return len(segs) >= 2 and segs[0] in ALLOWED_TOP_DIRS
 
 
 def http_json(method: str, url: str, headers: dict = None, body_obj=None, timeout: int = 60) -> tuple[int, dict | list]:
@@ -249,12 +255,13 @@ def main() -> None:
     updated_blobs: dict[str, str] = {}
 
     for ed in edits:
-        rel = (ed.get("path") or "").strip().lstrip("/")
+        raw_rel = ed.get("path")
         search_s = ed.get("search")
         replace_s = ed.get("replace")
-        if not is_allowed_autofix_path(rel) or not isinstance(replace_s, str):
-            escalate_to_hub(oidc_jwt, bot_tok, repo, iss_num, f"Disallowed or malformed edit target: {rel}")
+        if not is_allowed_autofix_path(raw_rel) or not isinstance(replace_s, str):
+            escalate_to_hub(oidc_jwt, bot_tok, repo, iss_num, f"Disallowed or malformed edit target: {raw_rel}")
             return
+        rel = "/".join(raw_rel.split("/"))
 
         target_file = ROOT / rel
         cur_txt = updated_blobs.get(rel, target_file.read_text(encoding="utf-8") if target_file.is_file() else "")
