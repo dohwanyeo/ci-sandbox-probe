@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   autofix-draft-pr:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'new-model' || github.event.label.name == 'data-gap' || github.event.label.name == 'bug' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
