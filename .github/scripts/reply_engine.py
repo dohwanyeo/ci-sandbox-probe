@@ -288,13 +288,15 @@ def main() -> None:
         return
 
     # Gate 4: Account age >= 30d & public activity > 0 (S-15, S-16; X-TEST-AUTHOR-AGE honored ONLY on sandbox repo!)
+    author_assoc = (issue.get("author_association") or "").upper()
+    is_repo_maintainer = author_assoc in ("OWNER", "MEMBER", "COLLABORATOR")
     age_days = 365
     pub_events = 10
     m_test_age = re.search(r"X-TEST-AUTHOR-AGE:\s*(\d+)d;\s*public_events=(\d+)", raw_text)
     if repo == SANDBOX_REPO and m_test_age:
         age_days = int(m_test_age.group(1))
         pub_events = int(m_test_age.group(2))
-    else:
+    elif not is_repo_maintainer:
         st_u, u_obj = gh_bot(bot_tok, "GET", f"/users/{iss_author}")
         if st_u == 200 and u_obj.get("created_at"):
             created_dt = datetime.datetime.fromisoformat(u_obj["created_at"].replace("Z", "+00:00"))
@@ -317,7 +319,7 @@ def main() -> None:
             eff_author = f"test_id:{m_test_id.group(1)}"
 
         today_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-        st_li, recent_issues = gh_bot(bot_tok, "GET", f"/repos/{repo}/issues?state=all&since={today_utc}T00:00:00Z&per_page=100")
+        st_li, recent_issues = gh_bot(bot_tok, "GET", f"/repos/{repo}/issues?state=all&sort=created&direction=desc&since={today_utc}T00:00:00Z&per_page=100")
         same_author_today = 0
         if st_li == 200 and isinstance(recent_issues, list):
             for it in recent_issues:

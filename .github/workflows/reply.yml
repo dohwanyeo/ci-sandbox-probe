@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   triage-and-reply:
-    if: ${{ !github.event.issue.pull_request }}
+    if: ${{ !github.event.issue.pull_request && !endsWith(github.actor, '[bot]') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
